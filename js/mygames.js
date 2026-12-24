@@ -1,6 +1,7 @@
 /* Roblox games Matt built. A game shows in the Arcade when `on` is 1. If none are on, the shelf stays hidden.
    place = the number in the game's Roblox link. Pictures are in img/games/. */
 const MYGAMES = [
+  { on: 1, title: 'Hit the Monsters!', place: 94038196380030, img: 'hit-the-monsters.webp', what: 'Climb Monster Tower and send six silly monsters away. POP!' },
   { on: 1, title: 'Gator Golf', place: 72522631769315, img: 'gator-golf.webp', what: 'Mini golf. One hole is a whole city!' },
   { on: 1, title: '99 Nights in the Arctic', place: 85949235144646, img: '99-nights-arctic.webp', what: 'Survive at the North Pole, rescue lost kids and ride a deer.' },
   { on: 1, title: 'Tummy Trip Obby', place: 102687398143078, img: 'tummy-trip-obby.webp', what: 'An obstacle course through the body, starting at the mouth!' },
