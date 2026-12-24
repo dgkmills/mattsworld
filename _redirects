@@ -1,0 +1,2 @@
+# Lets the TV room see new videos on Matt's channel by itself (YouTube's public list, passed on by Netlify)
+/matt-tv.xml  https://www.youtube.com/feeds/videos.xml?channel_id=UCD_3bwVBJRT_gvKtfbdrcmg  200

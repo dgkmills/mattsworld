@@ -1,76 +1,22 @@
-// A name for our cache
-const CACHE_NAME = 'mattsworld-v3'; // IMPORTANT: Increased cache version
-
-// All the files and assets we want to cache
-const urlsToCache = [
-  '/',
-  '/index.html',
-  '/manifest.json',
-  '/images/my-family.jpg',
-  '/images/hero-face.png',
-  '/images/matt-cake.jpg', // Added the new drawing to the cache
-  '/images/icons/android-chrome-192x192.png',
-  '/images/icons/android-chrome-512x512.png',
-  '/images/icons/apple-touch-icon.png'
-];
-
-// --- INSTALL EVENT ---
-// This runs when the service worker is first installed.
-self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then((cache) => {
-        console.log('Opened cache and adding assets');
-        return cache.addAll(urlsToCache);
-      })
-      // NEW: Force the waiting service worker to become the active service worker.
-      .then(() => self.skipWaiting())
-  );
+// Keeps Matt's World working without the internet, and always fetches the newest version when there is one.
+const CACHE = 'mattsworld-v4';
+const FILES = ['/', '/index.html', '/manifest.json', '/css/style.css', '/css/places.css', '/js/art.js', '/js/lines.js', '/js/core.js', '/js/island.js', '/js/room.js', '/js/paint.js', '/js/comic.js', '/js/detective.js', '/js/arcade.js', '/js/blocks.js', '/js/tv.js', '/js/grownups.js', '/js/start.js', '/js/myart.js', '/js/mygames.js', '/js/then.js', '/2025/index.html', '/2025/old.css', '/images/hero-face.png', '/img/matt.webp', '/img/marcus.webp', '/images/my-family.jpg', '/images/matt-cake.jpg', '/images/icons/android-chrome-192x192.png'];
+self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
+self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('mattsworld-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
+self.addEventListener('fetch', e => {
+  const u = new URL(e.request.url), font = /fonts\.(googleapis|gstatic)\.com$/.test(u.hostname);
+  if (e.request.method !== 'GET' || (u.origin !== location.origin && !font) || u.pathname === '/matt-tv.xml') return;
+  const still = font || /\.(webp|jpg|png)$/.test(u.pathname);   // pictures and letters never change: use the saved copy first
+  if (u.pathname.endsWith('.mp3')) return e.respondWith(sound(e.request));
+  const net = () => fetch(e.request).then(r => { if (r.status === 200 || r.type === 'opaque') { const c = r.clone(); caches.open(CACHE).then(k => k.put(e.request, c)); } return r; });
+  e.respondWith(still ? caches.match(e.request).then(r => r || net()) : net().catch(() => caches.match(e.request, { ignoreSearch: true }).then(r => r || (e.request.mode === 'navigate' ? caches.match('/index.html') : Response.error()))));
 });
-
-// --- ACTIVATE EVENT ---
-// This runs after the install event and is a good place to clean up old caches.
-self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys().then((cacheNames) => {
-      return Promise.all(
-        cacheNames.filter(cacheName => {
-          // Find all caches that aren't our current one and delete them
-          return cacheName.startsWith('mattsworld-') && cacheName !== CACHE_NAME;
-        }).map(cacheName => {
-          console.log('Deleting old cache:', cacheName);
-          return caches.delete(cacheName);
-        })
-      );
-    })
-    // NEW: Take control of all open pages as soon as the service worker activates.
-    .then(() => self.clients.claim())
-  );
-});
-
-
-// --- FETCH EVENT ---
-// This runs every time the browser requests a file.
-self.addEventListener('fetch', (event) => {
-  // Using a "Stale-While-Revalidate" strategy
-  event.respondWith(
-    caches.open(CACHE_NAME).then((cache) => {
-      // 1. Try to get the response from the cache first.
-      return cache.match(event.request).then((cachedResponse) => {
-        // 2. Go to the network to get a fresh version in the background.
-        const fetchPromise = fetch(event.request).then((networkResponse) => {
-          // If we get a valid response from the network,
-          // we update the cache with the new version for next time.
-          if (networkResponse && networkResponse.status === 200) {
-            cache.put(event.request, networkResponse.clone());
-          }
-          return networkResponse;
-        });
-
-        // 3. Return the cached version right away if it exists,
-        // otherwise wait for the network response. This makes the app feel instant.
-        return cachedResponse || fetchPromise;
-      });
-    })
-  );
-});
+// iPads and iPhones ask for a sound in slices (Range) and refuse a whole file: fetch and save the whole thing, hand back the slice
+async function sound(req) {
+  const box = await caches.open(CACHE); let r = await box.match(req.url);
+  if (!r) { r = await fetch(req.url); if (r.status !== 200) return r; await box.put(req.url, r.clone()); }
+  const m = /^bytes=(\d+)-(\d*)$/.exec(req.headers.get('range') || ''); if (!m) return r;
+  const all = await r.arrayBuffer(), a = +m[1], b = Math.min(m[2] ? +m[2] : Infinity, all.byteLength - 1);
+  if (a > b) return new Response(null, { status: 416, headers: { 'Content-Range': `bytes */${all.byteLength}` } });
+  return new Response(all.slice(a, b + 1), { status: 206, headers: { 'Content-Type': 'audio/mpeg', 'Accept-Ranges': 'bytes', 'Content-Range': `bytes ${a}-${b}/${all.byteLength}`, 'Content-Length': String(b - a + 1) } });
+}

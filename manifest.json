@@ -4,9 +4,9 @@
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#87CEEB",
-  "theme_color": "#a2d2ff",
-  "orientation": "portrait-primary",
+  "background_color": "#35b6ef",
+  "theme_color": "#35b6ef",
+  "orientation": "any",
   "icons": [
     {
       "src": "/images/icons/android-chrome-192x192.png",
@@ -18,5 +18,6 @@
       "type": "image/png",
       "sizes": "512x512"
     }
-  ]
+  ],
+  "description": "Matt's clubhouse"
 }
