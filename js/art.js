@@ -134,6 +134,10 @@ const ART = {};
   bg('volcano', `<rect width="600" height="450" fill="#ff9a62"/><path d="M130 370L250 130h100l120 240z" fill="#7a4a5a" ${S}/><path d="M250 130h100l22 44q-20 40-36 0q-16 70-34 10q-16 40-28 0q-18 26-46-10z" fill="#ff4a2e" ${S}/><path d="M270 120q-40-60 20-90q60-20 60 40q30 20 0 50z" fill="#6a5a72" ${S}/><path d="M0 360h600v90H0z" fill="#59405a" ${S}/><path d="M40 410q60-20 120 0t120 0" stroke="#ff4a2e" stroke-width="12" fill="none"/>`);
   bg('pow', `<rect width="600" height="450" fill="#ffc72e"/>${Array.from({ length: 16 }, (_, i) => { const a = i / 16 * 6.283, b = a + .2; return `<path d="M300 225L${300 + 700 * Math.cos(a)} ${225 + 700 * Math.sin(a)}L${300 + 700 * Math.cos(b)} ${225 + 700 * Math.sin(b)}z" fill="#ff8a3c"/>`; }).join('')}`);
   bg('snow', `<rect width="600" height="450" fill="#9ccfff"/>${hills('#dcebff', '#ffffff')}<path d="M110 330l40-90 40 90zM118 280l32-70 32 70z" fill="#2f9f58" ${S}/><path d="M470 330l34-80 34 80zM478 290l26-60 26 60z" fill="#2f9f58" ${S}/>${Array.from({ length: 34 }, (_, i) => `<circle cx="${(i * 131) % 600}" cy="${(i * 71) % 440}" r="5" fill="#fff"/>`).join('')}`);
+  bg('sky', `<rect width="600" height="450" fill="#8fdcff"/>${cloud(60, 110)}${cloud(430, 90, .8)}<path d="M0 350q150-24 300-6t300-8v114H0z" fill="#8fdc6a" ${S}/>`);
+  bg('dark', `<rect width="600" height="450" fill="#8d86b8"/><path d="M0 0h600v450H0z" fill="#6a6396"/><ellipse cx="300" cy="400" rx="230" ry="190" fill="#a9a2d0"/><path d="M0 410h600v40H0z" fill="#4a4470" ${S}/>`);
+  bg('lab', `<rect width="600" height="450" fill="#d5ecec"/><path d="M0 75h600M0 150h600M0 225h600M0 300h600M75 0v375M150 0v375M225 0v375M300 0v375M375 0v375M450 0v375M525 0v375" stroke="#bcdcdd" stroke-width="4"/><path d="M0 375h600v75H0z" fill="#8fb4bd" ${S}/>`);
+  bg('stars', `<rect width="600" height="450" fill="#2a2466"/>${Array.from({ length: 60 }, (_, i) => `<circle cx="${(i * 137) % 600}" cy="${(i * 83) % 450}" r="${1.5 + i % 3}" fill="#fff"/>`).join('')}`);
   bg('blank', `<rect width="600" height="450" fill="#fffdf5"/>`);
 
   const cache = {};
