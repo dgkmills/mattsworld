@@ -40,6 +40,8 @@ const LINES = {
   "win2": ["s", "Splendid! Simply splendid!"],
   "best": ["b", "New high score! You're on fire! Not really on fire. Phew."],
   "blocks": ["b", "Build anything you like. Then press play, and jump in!"],
+  "check": ["b", "A checkpoint! If you fall, you start again from here."],
+  "boss": ["s", "Uh oh, Chief! It's the Monster King! Bop him on the head three times!"],
   "tnt": ["s", "Is that T N T? I'm going to stand over there."],
   "tv": ["s", "Lights! Camera! Croc-tion! Welcome to your very own TV channel."],
   "idea": ["b", "Ooh, I would watch that!"],
